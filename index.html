@@ -356,7 +356,7 @@
               { left: "Die Verwandlung", right: "Franz Kafka" },
               { left: "Schuld und Sühne", right: "Fyodor Dostoevsky" },
               { left: "Faust", right: "Johann Wolfgang von Goethe" },
-              { left: "Illias", right: "Homer" },
+              { left: "Ilias", right: "Homer" },
               { left: "Anna Karenina", right: "Leo Tolstoy" }
             ]
           },
@@ -396,11 +396,11 @@
       {
         name: "Spiel",
         questions: [
-            {text: "Errate den Preis!!"},
-            {text: "Errate das Lied!!"},
-            {text: "Errate den Film!!"},
-            {text: "Beende die Lyrics!!"},
-            {text: "Erkenne das Filmzitat!!"}
+            {text: "Errate den Preis!!", answers: ["...", "...", "...", "..."], correct: 0},
+            {text: "Errate das Lied!!", answers: ["...", "...", "...", "..."], correct: 0},
+            {text: "Errate den Film!!", answers: ["...", "...", "...", "..."], correct: 0},
+            {text: "Beende die Lyrics!!", answers: ["...", "...", "...", "..."], correct: 0},
+            {text: "Erkenne das Filmzitat!!", answers: ["...", "...", "...", "..."], correct: 0}
         ]
       }
     ];
@@ -531,19 +531,19 @@
         selects[index].disabled = true;
         const result = document.createElement("span");
         result.className = "match-result";
-        result.textContent = correct ? "Richtig" : `Richtig wäre: ${question.pairs[index].right}`;
+        result.textContent = correct ? "Richtig" : "Falsch";
         row.append(result);
         if (!correct) allCorrect = false;
       });
 
-      answered.add(activeKey);
       document.getElementById("check-matching").disabled = true;
       if (allCorrect) {
+        answered.add(activeKey);
         score += (questionIndex + 1) * 100;
         feedback.textContent = "Richtig! Alle Zuordnungen stimmen.";
         feedback.className = "feedback correct-text";
       } else {
-        feedback.textContent = "Nicht ganz. Die richtigen Zuordnungen sind markiert.";
+        feedback.textContent = "Nicht alle Zuordnungen sind richtig.";
         feedback.className = "feedback incorrect-text";
       }
       scoreDisplay.textContent = score;
@@ -557,21 +557,19 @@
 
     function chooseAnswer(selectedButton, answerIndex, question, questionIndex) {
       if (answered.has(activeKey)) return;
-      answered.add(activeKey);
       const answerButtons = Array.from(document.querySelectorAll(".answer"));
-      answerButtons.forEach((button, index) => {
-        button.disabled = true;
-        if (index === question.correct) button.classList.add("correct");
-      });
+      answerButtons.forEach((button) => { button.disabled = true; });
 
       const feedback = document.getElementById("feedback");
       if (answerIndex === question.correct) {
+        answered.add(activeKey);
+        selectedButton.classList.add("correct");
         score += (questionIndex + 1) * 100;
         feedback.textContent = "Richtig!.";
         feedback.classList.add("correct-text");
       } else {
         selectedButton.classList.add("incorrect");
-        feedback.textContent = `Falsch! Die Antwort ist ${question.answers[question.correct]}.`;
+        feedback.textContent = "Leider falsch!";
         feedback.classList.add("incorrect-text");
       }
       scoreDisplay.textContent = score;
