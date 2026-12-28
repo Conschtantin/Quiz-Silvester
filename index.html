@@ -1,11 +1,676 @@
 <!DOCTYPE html>
-<html>
-  <body style="background-color: black;">
-    <title>Booooooooooooooreeedom</title>
-    <h1 style="color: lightblue; font-family: Courier New">
-      This is h oqgh0ü rz948z43Ä4ZÜẞu4i tz
-    </h1>
-    <br>
-    <p style="color: lightblue; glow: 20px, 10px, blue">....................jjjjjjjjjjjjjjjjjjjjjjjjjj..........................jjjjjjjjjjjjjjjjjjjjjj.........</p>
-  </body>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171116">
+  <title>Silvester &amp; Quiz</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #171116;
+      --panel: #261b22;
+      --panel-light: #35252d;
+      --gold: #f4c96b;
+      --cream: #fff8e9;
+      --muted: #c4b3b7;
+      --green: #9bd6ad;
+      --red: #ff9e9e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 38px 24px 48px;
+      position: relative;
+      color: var(--cream);
+      background:
+        radial-gradient(ellipse at 50% -18%, rgba(133, 71, 76, .28), transparent 58%),
+        radial-gradient(circle at 8% 24%, rgba(244, 201, 107, .11) 0 1px, transparent 2px),
+        radial-gradient(circle at 88% 18%, rgba(255, 255, 255, .16) 0 1px, transparent 2px),
+        var(--night);
+      background-size: auto, 130px 130px, 170px 170px, auto;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    #fireworks {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    button { font: inherit; }
+
+    .app { position: relative; z-index: 1; width: min(1120px, 100%); margin: 0 auto; }
+
+    header { text-align: center; margin-bottom: 32px; }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 500;
+      letter-spacing: -.045em;
+      line-height: 1;
+    }
+
+    h1 span { color: var(--gold); }
+
+    .subtitle { margin: 14px 0 0; color: var(--muted); font-size: 1rem; }
+
+    .scorebar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      max-width: 720px;
+      margin: 0 auto 18px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .scorebar strong { color: var(--cream); }
+    .scorebar .score { color: var(--gold); }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .category {
+      display: grid;
+      min-height: 82px;
+      place-items: center;
+      padding: 12px 8px;
+      border: 1px solid rgba(244, 201, 107, .35);
+      border-radius: 12px;
+      color: var(--gold);
+      background: rgba(38, 27, 34, .82);
+      font-size: .82rem;
+      font-weight: 800;
+      line-height: 1.25;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: .045em;
+    }
+
+    .question-tile {
+      min-height: 66px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 12px;
+      color: var(--gold);
+      background: linear-gradient(145deg, var(--panel-light), var(--panel));
+      cursor: pointer;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+
+    .question-tile:not(:disabled):hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+      background: #493039;
+    }
+
+    .question-tile:focus-visible, .answer:focus-visible, .back-button:focus-visible {
+      outline: 3px solid var(--cream);
+      outline-offset: 3px;
+    }
+
+    .question-tile:disabled {
+      color: #78839a;
+      background: rgba(38, 27, 34, .4);
+      cursor: default;
+      text-decoration: line-through;
+    }
+
+    .question-view {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: clamp(24px, 6vw, 52px);
+      border: 1px solid rgba(244, 201, 107, .28);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(53, 37, 45, .97), rgba(38, 27, 34, .97));
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .28);
+    }
+
+    .question-view[hidden], .board[hidden], .scorebar[hidden] { display: none; }
+    #check-matching[hidden] { display: none; }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--gold);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .question-points { color: var(--muted); }
+
+    .question-view h2 {
+      margin: 25px 0 28px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 4vw, 2.6rem);
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .answers.matching-list { grid-template-columns: 1fr; }
+
+    .matching-row {
+      display: grid;
+      grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+      align-items: center;
+      gap: 8px 16px;
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: 12px;
+      background: rgba(23, 17, 22, .62);
+    }
+
+    .matching-row label { font-weight: 700; }
+
+    .matching-select {
+      width: 100%;
+      min-width: 0;
+      min-height: 46px;
+      padding: 8px 10px;
+      border: 1px solid rgba(244, 201, 107, .4);
+      border-radius: 8px;
+      color: var(--cream);
+      background: var(--panel);
+      font: inherit;
+    }
+
+    .matching-select:focus-visible {
+      outline: 3px solid var(--cream);
+      outline-offset: 2px;
+    }
+
+    .matching-row.correct .matching-select { border-color: var(--green); }
+    .matching-row.incorrect .matching-select { border-color: var(--red); }
+
+    .match-result {
+      grid-column: 2;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .matching-row.correct .match-result { color: var(--green); }
+    .matching-row.incorrect .match-result { color: var(--red); }
+
+    .answer {
+      min-height: 60px;
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: 12px;
+      color: var(--cream);
+      background: rgba(23, 17, 22, .62);
+      cursor: pointer;
+      text-align: left;
+      transition: background .16s ease, border-color .16s ease;
+    }
+
+    .answer:not(:disabled):hover { border-color: var(--gold); background: rgba(244, 201, 107, .1); }
+    .answer.correct { border-color: var(--green); color: var(--green); background: rgba(132, 217, 174, .1); }
+    .answer.incorrect { border-color: var(--red); color: var(--red); background: rgba(255, 154, 154, .08); }
+    .answer:disabled { cursor: default; }
+
+    .feedback { min-height: 26px; margin: 18px 0 22px; color: var(--muted); }
+    .feedback.correct-text { color: var(--green); }
+    .feedback.incorrect-text { color: var(--red); }
+
+    .back-button {
+      padding: 11px 16px;
+      border: 1px solid rgba(244, 201, 107, .5);
+      border-radius: 999px;
+      color: var(--gold);
+      background: transparent;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .back-button:hover { background: rgba(244, 201, 107, .1); }
+
+    .completion {
+      padding: 22px;
+      border: 1px solid rgba(244, 201, 107, .35);
+      border-radius: 16px;
+      background: rgba(38, 27, 34, .92);
+      text-align: center;
+    }
+
+    .completion h2 {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .completion p { margin: 0; color: var(--muted); }
+    .completion[hidden] { display: none; }
+
+    @media (max-width: 760px) {
+      body { padding: 28px 14px 36px; }
+      .board { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .category { min-height: 66px; font-size: .72rem; }
+      .question-tile { min-height: 54px; }
+    }
+
+    @media (max-width: 440px) {
+      .answers { grid-template-columns: 1fr; gap: 9px; }
+      .matching-row { grid-template-columns: 1fr; gap: 8px; }
+      .match-result { grid-column: 1; }
+      .category { padding: 10px 5px; font-size: .65rem; }
+      .scorebar { font-size: .8rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireworks" aria-hidden="true"></canvas>
+  <main class="app">
+    <header>
+      <p class="eyebrow"></p>
+      <h1>Silvester Quiz</h1>
+      <p class="subtitle"></p>
+    </header>
+
+    <div class="scorebar" id="scorebar">
+      <span>Beantwortete Fragen: <strong id="answered-count">0 / 30</strong></span>
+      <span>Score: <strong class="score" id="score">0</strong></span>
+    </div>
+
+    <section class="board" id="board" aria-label="Quiz board"></section>
+    <section class="question-view" id="question-view" aria-live="polite" hidden>
+      <div class="question-meta">
+        <span id="question-category"></span>
+        <span class="question-points" id="question-points"></span>
+      </div>
+      <h2 id="question-text"></h2>
+      <div class="answers" id="answers"></div>
+      <button class="back-button" id="check-matching" type="button" hidden>Zuordnung prüfen</button>
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+      <button class="back-button" id="back-button" type="button">← Zurück</button>
+    </section>
+    <section class="completion" id="completion" aria-live="polite" hidden>
+      <h2></h2>
+      <p id="final-score"></p>
+    </section>
+  </main>
+
+  <script>
+    const categories = [
+      {
+        name: "Geschichte & Politik",
+        questions: [
+          { text: "Wann wurde Rom gegründet?", answers: ["363 n. Chr.", "753 n. Chr.", "363 v. Chr.", "753 v. Chr."], correct: 3 },
+          { text: "Mit welchem Ereignis begann der 30-jährige Krieg?", answers: ["Prager Fenstersturz", "Erfurter Latrinensturz", "Attentat von Sarajewo", "Wiener Kongress"], correct: 0 },
+          { text: "Wie viel Zeit lag zwischen der Gründung der BRD und der DDR?", answers: ["1 Jahr 7 Monate und 3 Tage", "6 Monate", "4 Monate und 15 Tage", "2 Jahre und 7 Tage"], correct: 2 },
+          {
+            type: "matching",
+            text: "Ordne die Bundesminister ihren Ämtern zu.",
+            pairs: [
+              { left: "Lars Klingbeil", right: "Finanzminister" },
+              { left: "Boris Pistorius", right: "Verteidigungsminister" },
+              { left: "Katherina Reiche", right: "Energie und Wirtschaft" },
+              { left: "Karin Prien", right: "Bildung und Soziales" },
+              { left: "Dr. Carsten Linnemann", right: "Gesundheitsminister" },
+              { left: "Alexander Dobrindt", right: "Innenminister" }
+            ]
+          },
+          { text: "Wie viele Executive Orders erließ Trump während seiner zweiten Amtszeit bisher?", answers: ["5", "158", "320", "1224"], correct: 1 }
+        ]
+      },
+      {
+        name: "Kultur & Literatur",
+        questions: [
+          { text: "Wie nennt man den typischen Schwarzwald-Hut?", answers: ["Bollenhut", "Rothut", "Pompomhut", "Kavierhut"], correct: 0 },
+          { text: "Was davon ist Silvestertradition in Spanien?", answers: ["Linsen essen und rote Unterwäsche tragen", "12 Weintrauben um Mitternacht essen", "Blei gießen", "Zerschmettern alter Teller vor Türen von Freunden"], correct: 1 },
+          { text: "Wer war kein Dichter des Expressionismus?", answers: ["Georg Heym", "Else Lasker-Schüler", "Georg Trakl", "Gotthold Ephraim Lessing"], correct: 3 },
+          { type: "matching",
+            text: "Ordnet folgende Werke ihren Autoren zu?", pairs: [
+              { left: "Die Abenteuer des Sherlock Holmes", right: "Arthur Conan Doyle" },
+              { left: "Die Verwandlung", right: "Franz Kafka" },
+              { left: "Schuld und Sühne", right: "Fyodor Dostoevsky" },
+              { left: "Faust", right: "Johann Wolfgang von Goethe" },
+              { left: "Illias", right: "Homer" },
+              { left: "Anna Karenina", right: "Leo Tolstoy" }
+            ]
+          },
+          { text: "Welches ist das älteste Theaterstück?", answers: ["Die Perser von Aeschylos", "Medea von Euripides", "Lysistrate von Aristophanes", "Hamlet von William Shakespeare"], correct: 0 }
+        ]
+      },
+      {
+        name: "Naturwissenschaft & Technik",
+        questions: [
+          { text: "Wofür steht die Abkürzung RAM?", answers: ["Russischer Arbeits-Mechanismus", "Random Access Memory", "Res Auri Magni", "Rescue of Animals in Madagascar"], correct: 1 },
+          { text: "Welches dieser Elemente ist bei Raumtemperatur flüssig?", answers: ["Wasserstoff (H)", "Gold (Au)", "Natrium (Na)", "Quecksilber (Hg)"], correct: 3 },
+          { text: "Wie viel Spannung liegt an einer Steckdose an?", answers: ["500V", "350V", "230V", "60V"], correct: 2 },
+          { text: "Berechnet die Spannung, die an einem Bauteil mit einem ohmischen Widerstand von 10 Ohm anliegt, das von einem Strom der Stromstärke 1A durchflossen wird?", answers: ["5V", "10V", "15V", "20V"], correct: 1 },
+          { text: "Wie viele Elemente beinhaltet das Periodensystem?", answers: ["118", "126", "130", "132"], correct: 0 }
+        ]
+      },
+      {
+        name: "Celebrities",
+        questions: [
+          { text: "Wer spielt den neuen James Bond?", answers: ["Henry Cavill", "Tom Cruise", "Robert Pattinson", "Tom Holland"], correct: 2 },
+          { text: "Wie viele Kinder hat der Kronprinz von England?", answers: ["4", "3", "2", "1"], correct: 1 },
+          { text: "Wer schrieb den Hit Wahnsinn?", answers: ["Roland Kaiser", "Peter Maffay", "Heino", "Wolfgang Petry"], correct: 3 },
+          { text: "Welcher Künstler wurde 2026 weltweit am häufigsten gestreamt?", answers: ["Bad Bunny", "Drake", "Taylor Swift", "Linkin Park"], correct: 0 },
+          { text: "Welche der folgenden Schauspielerinnen war sowohl in Dune als auch in 3 Mission Impossible Filmen und The Greatest Showman zu sehen?", answers: ["Zendaya", "Keala Settle", "Rebecca Ferguson", "Lea Seydoux"], correct: 2 }
+        ]
+      },
+      {
+        name: "Unnützes Wissen",
+        questions: [
+          { text: "Welcher ist der größte Muskel im menschlichen Körper?", answers: ["Adductor Magnus", "Musculus Gluteus Maximus", "Quadriceps Femoris", "Gluteus Medius"], correct: 1 },
+          { text: "Welches Land hat die meisten Zeitzonen?", answers: ["Russland", "USA", "Frankreich", "China"], correct: 2 },
+          { text: "Welches Tier hat die längste DNA der Welt?", answers: ["Südafrikanischer Lungenfisch", "Mensch", "Grönlandhai", "Südamerikanischer Lungenfisch"], correct: 3 },
+          { text: "Wie lautet der geläufigere Name des Gemäldes mit dem offiziellen Titel La Gioconda, das heute im Louvre hängt?", answers: ["Mona Lisa", "Das Floß der Medusa", "Die Sternennacht", "Die Geburt der Venus"], correct: 0 },
+          { text: "Rätsel!!!", answers: ["Weißt du es?", "Weißt du es?", "Weißt du es?", "Weißt du es?"], correct: 0 }
+        ]
+      },
+      {
+        name: "Spiel",
+        questions: [
+            {text: "Errate den Preis!!"},
+            {text: "Errate das Lied!!"},
+            {text: "Errate den Film!!"},
+            {text: "Beende die Lyrics!!"},
+            {text: "Erkenne das Filmzitat!!"}
+        ]
+      }
+    ];
+
+    const board = document.getElementById("board");
+    const questionView = document.getElementById("question-view");
+    const scorebar = document.getElementById("scorebar");
+    const completion = document.getElementById("completion");
+    const answeredCount = document.getElementById("answered-count");
+    const scoreDisplay = document.getElementById("score");
+    const answered = new Set();
+    let score = 0;
+    let activeKey = null;
+
+    function renderBoard() {
+      board.replaceChildren();
+      categories.forEach((category, categoryIndex) => {
+        const heading = document.createElement("div");
+        heading.className = "category";
+        heading.textContent = category.name;
+        board.append(heading);
+      });
+
+      for (let questionIndex = 0; questionIndex < 5; questionIndex += 1) {
+        categories.forEach((category, categoryIndex) => {
+          const key = `${categoryIndex}-${questionIndex}`;
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "question-tile";
+          tile.textContent = `${(questionIndex + 1) * 100}`;
+          tile.setAttribute("aria-label", `${category.name}, ${tile.textContent} points${answered.has(key) ? ", bereits beantwortet" : ""}`);
+          tile.disabled = answered.has(key);
+          tile.addEventListener("click", () => showQuestion(categoryIndex, questionIndex));
+          board.append(tile);
+        });
+      }
+      answeredCount.textContent = `${answered.size} / 30`;
+      completion.hidden = answered.size !== 30;
+      if (answered.size === 30) {
+        document.getElementById("final-score").textContent = `Du hast ${score} von 9.000 Punkten erreicht.`;
+      }
+    }
+
+    function showQuestion(categoryIndex, questionIndex) {
+      const question = categories[categoryIndex].questions[questionIndex];
+      activeKey = `${categoryIndex}-${questionIndex}`;
+      document.getElementById("question-category").textContent = categories[categoryIndex].name;
+      document.getElementById("question-points").textContent = `${(questionIndex + 1) * 100} Punkte`;
+      document.getElementById("question-text").textContent = question.text;
+      const feedback = document.getElementById("feedback");
+      feedback.textContent = "";
+      feedback.className = "feedback";
+      const answers = document.getElementById("answers");
+      answers.replaceChildren();
+      answers.className = question.type === "matching" ? "answers matching-list" : "answers";
+
+      const checkMatchingButton = document.getElementById("check-matching");
+      checkMatchingButton.hidden = question.type !== "matching";
+      checkMatchingButton.disabled = false;
+
+      if (question.type === "matching") {
+        const options = question.pairs.map((pair) => pair.right);
+        for (let index = options.length - 1; index > 0; index -= 1) {
+          const randomIndex = Math.floor(Math.random() * (index + 1));
+          [options[index], options[randomIndex]] = [options[randomIndex], options[index]];
+        }
+
+        question.pairs.forEach((pair, pairIndex) => {
+          const row = document.createElement("div");
+          row.className = "matching-row";
+          const label = document.createElement("label");
+          const select = document.createElement("select");
+          const selectId = `matching-answer-${pairIndex}`;
+          label.htmlFor = selectId;
+          label.textContent = pair.left;
+          select.id = selectId;
+          select.className = "matching-select";
+
+          const placeholder = document.createElement("option");
+          placeholder.value = "";
+          placeholder.textContent = "Amt auswählen";
+          select.append(placeholder);
+
+          options.forEach((option) => {
+            const optionElement = document.createElement("option");
+            optionElement.value = option;
+            optionElement.textContent = option;
+            select.append(optionElement);
+          });
+
+          row.append(label, select);
+          answers.append(row);
+        });
+      } else {
+        question.answers.forEach((answer, answerIndex) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "answer";
+          button.textContent = `${String.fromCharCode(65 + answerIndex)}. ${answer}`;
+          button.addEventListener("click", () => chooseAnswer(button, answerIndex, question, questionIndex));
+          answers.append(button);
+        });
+      }
+
+      board.hidden = true;
+      scorebar.hidden = true;
+      completion.hidden = true;
+      questionView.hidden = false;
+      document.getElementById("back-button").focus();
+    }
+
+    function checkMatchingAnswer(question, questionIndex) {
+      if (answered.has(activeKey)) return;
+
+      const rows = Array.from(document.querySelectorAll(".matching-row"));
+      const selects = rows.map((row) => row.querySelector(".matching-select"));
+      const feedback = document.getElementById("feedback");
+      if (selects.some((select) => !select.value)) {
+        feedback.textContent = "Bitte wähle für jede Person ein Amt aus.";
+        feedback.className = "feedback incorrect-text";
+        return;
+      }
+
+      let allCorrect = true;
+      rows.forEach((row, index) => {
+        const correct = selects[index].value === question.pairs[index].right;
+        row.classList.add(correct ? "correct" : "incorrect");
+        selects[index].disabled = true;
+        const result = document.createElement("span");
+        result.className = "match-result";
+        result.textContent = correct ? "Richtig" : `Richtig wäre: ${question.pairs[index].right}`;
+        row.append(result);
+        if (!correct) allCorrect = false;
+      });
+
+      answered.add(activeKey);
+      document.getElementById("check-matching").disabled = true;
+      if (allCorrect) {
+        score += (questionIndex + 1) * 100;
+        feedback.textContent = "Richtig! Alle Zuordnungen stimmen.";
+        feedback.className = "feedback correct-text";
+      } else {
+        feedback.textContent = "Nicht ganz. Die richtigen Zuordnungen sind markiert.";
+        feedback.className = "feedback incorrect-text";
+      }
+      scoreDisplay.textContent = score;
+    }
+
+    document.getElementById("check-matching").addEventListener("click", () => {
+      const [categoryIndex, questionIndex] = activeKey.split("-").map(Number);
+      const question = categories[categoryIndex].questions[questionIndex];
+      checkMatchingAnswer(question, questionIndex);
+    });
+
+    function chooseAnswer(selectedButton, answerIndex, question, questionIndex) {
+      if (answered.has(activeKey)) return;
+      answered.add(activeKey);
+      const answerButtons = Array.from(document.querySelectorAll(".answer"));
+      answerButtons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === question.correct) button.classList.add("correct");
+      });
+
+      const feedback = document.getElementById("feedback");
+      if (answerIndex === question.correct) {
+        score += (questionIndex + 1) * 100;
+        feedback.textContent = "Richtig!.";
+        feedback.classList.add("correct-text");
+      } else {
+        selectedButton.classList.add("incorrect");
+        feedback.textContent = `Falsch! Die Antwort ist ${question.answers[question.correct]}.`;
+        feedback.classList.add("incorrect-text");
+      }
+      scoreDisplay.textContent = score;
+    }
+
+    document.getElementById("back-button").addEventListener("click", () => {
+      questionView.hidden = true;
+      board.hidden = false;
+      scorebar.hidden = false;
+      renderBoard();
+      const firstAvailable = board.querySelector(".question-tile:not(:disabled)");
+      if (firstAvailable) firstAvailable.focus();
+    });
+
+    renderBoard();
+  </script>
+  <script>
+    const fireworksCanvas = document.getElementById("fireworks");
+    const fireworksContext = fireworksCanvas.getContext("2d");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    if (fireworksContext && !reducedMotion.matches) {
+      const colors = ["#f4c96b", "#ff8e78", "#f28ca8", "#fff1d2", "#a9d8b2"];
+      const particles = [];
+      let nextBurst = 0;
+      let canvasWidth = 0;
+      let canvasHeight = 0;
+
+      function resizeFireworks() {
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+        canvasWidth = window.innerWidth;
+        canvasHeight = window.innerHeight;
+        fireworksCanvas.width = Math.round(canvasWidth * pixelRatio);
+        fireworksCanvas.height = Math.round(canvasHeight * pixelRatio);
+        fireworksContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      }
+
+      function createBurst() {
+        const x = canvasWidth * (.12 + Math.random() * .76);
+        const y = canvasHeight * (.1 + Math.random() * .44);
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const count = 42 + Math.floor(Math.random() * 18);
+
+        for (let index = 0; index < count; index += 1) {
+          const angle = (Math.PI * 2 * index) / count + Math.random() * .08;
+          const speed = 1 + Math.random() * 3.2;
+          particles.push({
+            x, y,
+            previousX: x,
+            previousY: y,
+            velocityX: Math.cos(angle) * speed,
+            velocityY: Math.sin(angle) * speed,
+            life: 1,
+            decay: .009 + Math.random() * .009,
+            color
+          });
+        }
+      }
+
+      function animateFireworks(time) {
+        fireworksContext.clearRect(0, 0, canvasWidth, canvasHeight);
+
+        if (time >= nextBurst) {
+          createBurst();
+          nextBurst = time + 850 + Math.random() * 1000;
+        }
+
+        for (let index = particles.length - 1; index >= 0; index -= 1) {
+          const particle = particles[index];
+          particle.previousX = particle.x;
+          particle.previousY = particle.y;
+          particle.x += particle.velocityX;
+          particle.y += particle.velocityY;
+          particle.velocityY += .025;
+          particle.velocityX *= .99;
+          particle.life -= particle.decay;
+
+          if (particle.life <= 0) {
+            particles.splice(index, 1);
+            continue;
+          }
+
+          fireworksContext.globalAlpha = particle.life * .8;
+          fireworksContext.strokeStyle = particle.color;
+          fireworksContext.lineWidth = 1.5;
+          fireworksContext.beginPath();
+          fireworksContext.moveTo(particle.previousX, particle.previousY);
+          fireworksContext.lineTo(particle.x, particle.y);
+          fireworksContext.stroke();
+        }
+
+        fireworksContext.globalAlpha = 1;
+        window.requestAnimationFrame(animateFireworks);
+      }
+
+      resizeFireworks();
+      window.addEventListener("resize", resizeFireworks);
+      window.requestAnimationFrame(animateFireworks);
+    }
+  </script>
+</body>
 </html>
