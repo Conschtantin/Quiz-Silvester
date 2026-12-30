@@ -399,8 +399,14 @@
             {text: "Errate den Preis!!", answers: ["...", "...", "...", "..."], correct: 0},
             {text: "Errate das Lied!!", answers: ["...", "...", "...", "..."], correct: 0},
             {text: "Errate den Film!!", answers: ["...", "...", "...", "..."], correct: 0},
-            {text: "Beende die Lyrics!!", answers: ["...", "...", "...", "..."], correct: 0},
-            {text: "Erkenne das Filmzitat!!", answers: ["...", "...", "...", "..."], correct: 0}
+            {text: "Beende die Lyrics!!", answers: ["I heard there was a secret chord", "My mother was a tailor", "Wir sind heute ewig, 1000 Glücksgefühle", "..."], correct: 0},
+            {type: "matching",
+            text: "Ordnet die Filmzitate zu!", pairs: [
+              { left: "Ich mache ihm ein Angebot, dass er nicht ablehnen kann", right: "Don Vito Corleone (der Pate)" },
+              { left: "Ich bin der König der Welt", right: "Jack Dawson (Titanic)" },
+              { left: "Ich bin unehrlich! Bei einem unehrlichen Mann wie mir könnt ihr darauf vertrauen, dass er unehrlich ist... ehrlich!", right: "Captain Jack Sparrow (Fluch der Karibik)" },
+            ]
+          }
         ]
       }
     ];
@@ -481,7 +487,7 @@
 
           const placeholder = document.createElement("option");
           placeholder.value = "";
-          placeholder.textContent = "Amt auswählen";
+          placeholder.textContent = "Auswählen";
           select.append(placeholder);
 
           options.forEach((option) => {
@@ -519,7 +525,7 @@
       const selects = rows.map((row) => row.querySelector(".matching-select"));
       const feedback = document.getElementById("feedback");
       if (selects.some((select) => !select.value)) {
-        feedback.textContent = "Bitte wähle für jede Person ein Amt aus.";
+        feedback.textContent = "Bitte wähle für jedes Feld aus";
         feedback.className = "feedback incorrect-text";
         return;
       }
